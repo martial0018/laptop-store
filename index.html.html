@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechVault – Premium Laptops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#1a1a2e;--accent:#e94560;--surface:#f8f8fc;--card:#fff;--text:#1a1a2e;--muted:#6b7280;--border:#e5e7eb;--green:#059669}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text)}
+h1,h2,h3,.brand{font-family:'Syne',sans-serif}
+/* NAV */
+nav{background:var(--primary);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100}
+.brand{color:#fff;font-size:22px;font-weight:700;letter-spacing:-0.5px;text-decoration:none;cursor:pointer}.brand span{color:var(--accent)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:rgba(255,255,255,0.7);text-decoration:none;font-size:14px;transition:color .2s;cursor:pointer}.nav-links a:hover{color:#fff}
+.cart-btn{background:var(--accent);color:#fff;border:none;padding:8px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;font-weight:500}
+/* PAGES */
+.page{display:none}.page.active{display:block}
+/* HERO */
+.hero{background:var(--primary);padding:80px 2rem;text-align:center}
+.hero h1{color:#fff;font-size:52px;font-weight:700;letter-spacing:-1px;line-height:1.1;max-width:640px;margin:0 auto 16px}
+.hero h1 span{color:var(--accent)}
+.hero p{color:rgba(255,255,255,0.6);font-size:17px;max-width:440px;margin:0 auto 32px}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:14px 32px;border-radius:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s}.btn-primary:hover{opacity:.85}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.3);padding:14px 32px;border-radius:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer}
+/* FILTERS */
+.filters{padding:1.5rem 2rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border);background:#fff;position:sticky;top:64px;z-index:50}
+.filter-label{font-size:13px;color:var(--muted);font-weight:500}
+.filter-btn{background:#f3f4f6;border:none;padding:7px 16px;border-radius:20px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all .2s}
+.filter-btn.active{background:var(--primary);color:#fff}
+.search-bar{padding:8px 16px;border:1.5px solid var(--border);border-radius:20px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;min-width:220px;transition:border-color .2s}.search-bar:focus{border-color:var(--primary)}
+/* PRODUCTS */
+.products{padding:2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;max-width:1200px;margin:0 auto}
+.product-card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.10)}
+.product-img{background:linear-gradient(135deg,#f0f0f8,#e8e8f4);height:180px;display:flex;align-items:center;justify-content:center;font-size:72px;position:relative}
+.badge{position:absolute;top:12px;left:12px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;font-family:'Syne',sans-serif}
+.badge.new{background:#059669}.badge.hot{background:#d97706}
+.product-info{padding:18px}
+.product-brand{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:500}
+.product-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin:4px 0 6px;line-height:1.3}
+.stars{color:#f59e0b;font-size:12px;margin-bottom:8px}
+.product-specs{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7}
+.product-footer{display:flex;align-items:center;justify-content:space-between}
+.price{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--primary)}
+.price-old{font-size:13px;color:var(--muted);text-decoration:line-through;margin-left:4px}
+.add-btn{background:var(--primary);color:#fff;border:none;width:38px;height:38px;border-radius:10px;font-size:22px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center}.add-btn:hover{background:var(--accent)}
+.empty-msg{grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);font-size:15px}
+/* OVERLAY BASE */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;justify-content:center;align-items:flex-start;overflow-y:auto;padding:40px 16px}
+.overlay.open{display:flex}
+.panel{background:#fff;border-radius:20px;width:100%;max-width:640px;margin:auto;overflow:hidden}
+.panel-header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border)}
+.panel-header h2{font-size:20px}
+.close-btn{background:none;border:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
+/* CART */
+.cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;justify-content:flex-end}
+.cart-overlay.open{display:flex}
+.cart-panel{background:#fff;width:380px;max-width:100%;height:100%;padding:24px;overflow-y:auto;display:flex;flex-direction:column}
+.cart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.cart-header h2{font-size:20px}
+.cart-item{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--border)}
+.cart-item-img{width:60px;height:60px;background:#f0f0f8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.cart-item-name{font-weight:500;font-size:14px;margin-bottom:4px}
+.cart-item-price{color:var(--accent);font-weight:600;font-size:14px}
+.cart-item-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;align-self:flex-start;margin-left:auto}
+.cart-footer{margin-top:auto;padding-top:20px;border-top:1px solid var(--border)}
+.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin-bottom:16px}
+.checkout-btn{width:100%;background:var(--accent);color:#fff;border:none;padding:16px;border-radius:12px;font-family:'Syne',sans-serif;font-size:16px;font-weight:600;cursor:pointer}.checkout-btn:hover{opacity:.9}
+/* PRODUCT DETAIL */
+.detail-hero{background:linear-gradient(135deg,#f0f0f8,#e4e4f4);display:flex;align-items:center;justify-content:center;font-size:100px;height:220px}
+.detail-body{padding:24px}
+.detail-brand{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:500}
+.detail-name{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin:6px 0 10px;line-height:1.2}
+.detail-price-row{display:flex;align-items:baseline;gap:10px;margin-bottom:20px}
+.detail-price{font-family:'Syne',sans-serif;font-size:32px;font-weight:700;color:var(--primary)}
+.detail-old{font-size:16px;color:var(--muted);text-decoration:line-through}
+.detail-saving{background:#fef3c7;color:#b45309;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
+.detail-specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.spec-item{background:#f8f8fc;border-radius:10px;padding:12px 14px}
+.spec-label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.spec-val{font-size:14px;font-weight:500;color:var(--text)}
+.detail-desc{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:24px}
+.detail-actions{display:flex;gap:12px}
+.detail-add-btn{flex:1;background:var(--accent);color:#fff;border:none;padding:14px;border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer}.detail-add-btn:hover{opacity:.9}
+.detail-wish-btn{background:#f3f4f6;color:var(--text);border:none;padding:14px 18px;border-radius:12px;font-size:20px;cursor:pointer}
+/* CHECKOUT */
+.checkout-steps{display:flex;padding:16px 24px;gap:0;border-bottom:1px solid var(--border)}
+.step{flex:1;text-align:center;font-size:12px;font-weight:500;color:var(--muted);padding-bottom:12px;border-bottom:2px solid var(--border);transition:all .3s}
+.step.active{color:var(--accent);border-bottom-color:var(--accent)}
+.step.done{color:var(--green);border-bottom-color:var(--green)}
+.checkout-body{padding:24px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group{margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:13px;font-weight:500;color:var(--text)}
+.form-group input,.form-group select{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;background:#fff}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary)}
+.order-summary{background:#f8f8fc;border-radius:12px;padding:16px;margin-bottom:20px}
+.order-summary h3{font-size:14px;font-weight:600;margin-bottom:12px}
+.order-line{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.order-line.total{font-size:15px;font-weight:600;color:var(--text);border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+.form-nav{display:flex;gap:12px;margin-top:20px}
+.btn-back{flex:1;background:#f3f4f6;border:none;padding:14px;border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer;color:var(--text)}
+.btn-next{flex:2;background:var(--accent);color:#fff;border:none;padding:14px;border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer}.btn-next:hover{opacity:.9}
+.success-screen{text-align:center;padding:40px 24px}
+.success-icon{font-size:64px;margin-bottom:16px}
+.success-screen h2{font-size:26px;margin-bottom:10px;color:var(--green)}
+.success-screen p{color:var(--muted);font-size:15px;margin-bottom:24px;line-height:1.6}
+/* CONTACT PAGE */
+.contact-page{max-width:800px;margin:0 auto;padding:3rem 2rem}
+.contact-page h1{font-size:40px;margin-bottom:8px}
+.contact-page .subtitle{color:var(--muted);font-size:16px;margin-bottom:3rem}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.contact-info{display:flex;flex-direction:column;gap:1.5rem}
+.contact-info-item{display:flex;gap:14px;align-items:flex-start}
+.contact-icon{width:44px;height:44px;background:var(--primary);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.contact-info-item h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.contact-info-item p{font-size:14px;color:var(--muted);line-height:1.5}
+.contact-form{background:#fff;border-radius:16px;padding:28px;border:1px solid var(--border)}
+.contact-form h2{font-size:20px;margin-bottom:20px}
+.contact-form .form-group{margin-bottom:16px}
+.contact-form textarea{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;width:100%;resize:vertical;min-height:120px;transition:border-color .2s}
+.contact-form textarea:focus{border-color:var(--primary)}
+.contact-form input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.contact-form input:focus{border-color:var(--primary)}
+.contact-submit{width:100%;background:var(--accent);color:#fff;border:none;padding:14px;border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px}.contact-submit:hover{opacity:.9}
+.contact-sent{display:none;text-align:center;padding:20px 0}
+.contact-sent .tick{font-size:48px;margin-bottom:12px}
+.contact-sent h3{font-size:20px;color:var(--green);margin-bottom:8px}
+.contact-sent p{color:var(--muted);font-size:14px}
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--primary);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:500;transition:transform .3s;z-index:400;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* FOOTER */
+footer{background:var(--primary);color:rgba(255,255,255,0.5);text-align:center;padding:2rem;font-size:13px;margin-top:3rem}
+footer strong{color:#fff}
+@media(max-width:640px){
+  .hero h1{font-size:34px}
+  .products{grid-template-columns:1fr 1fr;padding:1rem;gap:12px}
+  .cart-panel{width:100%}
+  .nav-links{display:none}
+  .contact-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .detail-specs-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" onclick="showPage('home')">TECH<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')">Home</a></li>
+    <li><a onclick="showPage('home')">Shop</a></li>
+    <li><a onclick="showPage('contact')">Contact</a></li>
+  </ul>
+  <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <h1>Premium Laptops<br>at <span>Unreal Prices</span></h1>
+    <p>Top-tier machines for creators, professionals, and gamers. Free shipping on every order.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('shop-section').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      <button class="btn-ghost" onclick="filterCat('budget')">View Budget Deals</button>
+    </div>
+  </section>
+  <div id="shop-section">
+    <div class="filters">
+      <span class="filter-label">Filter:</span>
+      <input class="search-bar" type="text" placeholder="Search laptops..." oninput="searchProducts(this.value)" />
+      <button class="filter-btn active" onclick="filterCat('all',this)">All</button>
+      <button class="filter-btn" onclick="filterCat('gaming',this)">Gaming</button>
+      <button class="filter-btn" onclick="filterCat('business',this)">Business</button>
+      <button class="filter-btn" onclick="filterCat('creator',this)">Creator</button>
+      <button class="filter-btn" onclick="filterCat('budget',this)">Budget</button>
+    </div>
+    <div class="products" id="products"></div>
+  </div>
+  <footer>
+    <strong>TechVault</strong> — Your #1 Laptop Store &nbsp;·&nbsp; Free Shipping &nbsp;·&nbsp; 30-Day Returns &nbsp;·&nbsp; 2-Year Warranty<br>
+    <span style="font-size:11px;margin-top:8px;display:block">Built with plain HTML · No hosting costs · Deploy free on GitHub Pages, Netlify, or Vercel</span>
+  </footer>
+</div>
+
+<!-- CONTACT PAGE -->
+<div class="page" id="page-contact">
+  <div class="contact-page">
+    <h1>Get in Touch</h1>
+    <p class="subtitle">Have questions about an order or a laptop? We're here to help.</p>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-info-item">
+          <div class="contact-icon">📧</div>
+          <div>
+            <h3>Email Support</h3>
+            <p>support@techvault.store<br>Reply within 24 hours</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <h3>Phone</h3>
+            <p>+1 (800) 555-0199<br>Mon–Fri, 9am–6pm EST</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📦</div>
+          <div>
+            <h3>Returns & Warranty</h3>
+            <p>30-day returns. 2-year warranty on all laptops. Free return shipping.</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">💬</div>
+          <div>
+            <h3>Live Chat</h3>
+            <p>Available on our website during business hours. Average wait: under 2 minutes.</p>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form">
+        <h2>Send us a message</h2>
+        <div id="contact-form-body">
+          <div class="form-group">
+            <label>Your name</label>
+            <input type="text" id="c-name" placeholder="Jane Smith" />
+          </div>
+          <div class="form-group">
+            <label>Email address</label>
+            <input type="email" id="c-email" placeholder="jane@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="c-subject" placeholder="Order #1234 issue" />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="c-message" placeholder="Tell us how we can help..."></textarea>
+          </div>
+          <button class="contact-submit" onclick="submitContact()">Send Message →</button>
+        </div>
+        <div class="contact-sent" id="contact-sent">
+          <div class="tick">✅</div>
+          <h3>Message sent!</h3>
+          <p>Thanks for reaching out. We'll reply to your email within 24 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <strong>TechVault</strong> — Your #1 Laptop Store &nbsp;·&nbsp; Free Shipping &nbsp;·&nbsp; 30-Day Returns &nbsp;·&nbsp; 2-Year Warranty
+  </footer>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cart-overlay">
+  <div class="cart-panel">
+    <div class="cart-header">
+      <h2>Your Cart</h2>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div id="cart-items"></div>
+    <div class="cart-footer" id="cart-footer" style="display:none">
+      <div class="cart-total"><span>Total</span><span id="cart-total-price">$0</span></div>
+      <button class="checkout-btn" onclick="closeCart();openCheckout()">Proceed to Checkout →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL OVERLAY -->
+<div class="overlay" id="detail-overlay">
+  <div class="panel" style="max-width:560px">
+    <div class="panel-header">
+      <h2>Product Details</h2>
+      <button class="close-btn" onclick="closeOverlay('detail-overlay')">✕</button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT OVERLAY -->
+<div class="overlay" id="checkout-overlay">
+  <div class="panel" style="max-width:580px">
+    <div class="panel-header">
+      <h2>Checkout</h2>
+      <button class="close-btn" onclick="closeOverlay('checkout-overlay')">✕</button>
+    </div>
+    <div class="checkout-steps">
+      <div class="step active" id="step-tab-1">1. Shipping</div>
+      <div class="step" id="step-tab-2">2. Payment</div>
+      <div class="step" id="step-tab-3">3. Review</div>
+    </div>
+    <div class="checkout-body" id="checkout-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const products=[
+  {id:1,brand:'Apple',name:'MacBook Pro 14"',specs:'M3 Pro · 18GB RAM · 512GB SSD',price:1999,old:2199,emoji:'💻',cat:'creator',rating:5,badge:'Best Seller',
+   details:{cpu:'Apple M3 Pro (12-core)',ram:'18GB Unified Memory',storage:'512GB SSD',display:'14.2" Liquid Retina XDR',battery:'Up to 18 hrs',weight:'1.6 kg'},
+   desc:'The ultimate pro laptop. M3 Pro chip delivers incredible performance for video editing, 3D rendering, and development. Stunning Liquid Retina XDR display with ProMotion.'},
+  {id:2,brand:'Dell',name:'XPS 15 OLED',specs:'Intel i7-13700H · 16GB · 1TB SSD',price:1549,old:1799,emoji:'🖥️',cat:'business',rating:4,badge:null,
+   details:{cpu:'Intel Core i7-13700H',ram:'16GB DDR5',storage:'1TB NVMe SSD',display:'15.6" 3.5K OLED Touch',battery:'Up to 13 hrs',weight:'1.86 kg'},
+   desc:'Stunning OLED display meets incredible build quality. Perfect for business users who need colour-accurate visuals and all-day battery life in a premium chassis.'},
+  {id:3,brand:'ASUS',name:'ROG Zephyrus G16',specs:'RTX 4070 · AMD R9 · 16GB · 1TB',price:1799,old:null,emoji:'🎮',cat:'gaming',rating:5,badge:'New',
+   details:{cpu:'AMD Ryzen 9 7945HX',ram:'16GB DDR5',storage:'1TB NVMe SSD',display:'16" QHD 240Hz',battery:'Up to 10 hrs',weight:'1.95 kg'},
+   desc:'Dominate every game with RTX 4070 graphics and a blazing 240Hz QHD display. Slim enough to carry anywhere, powerful enough to handle any title at max settings.'},
+  {id:4,brand:'Lenovo',name:'ThinkPad X1 Carbon',specs:'Intel i7 · 16GB · 512GB · 14"',price:1299,old:1499,emoji:'💼',cat:'business',rating:4,badge:null,
+   details:{cpu:'Intel Core i7-1365U',ram:'16GB LPDDR5',storage:'512GB SSD',display:'14" 2.8K IPS',battery:'Up to 15 hrs',weight:'1.12 kg'},
+   desc:'The gold standard for business laptops. Incredibly light at just 1.12 kg with legendary ThinkPad reliability, military-grade durability, and best-in-class keyboard.'},
+  {id:5,brand:'HP',name:'Spectre x360 14',specs:'Intel i7 · 16GB · 512GB · OLED',price:1149,old:null,emoji:'✨',cat:'creator',rating:4,badge:null,
+   details:{cpu:'Intel Core i7-1355U',ram:'16GB LPDDR5',storage:'512GB SSD',display:'14" 2.8K OLED Touch',battery:'Up to 17 hrs',weight:'1.36 kg'},
+   desc:'A premium 2-in-1 with stunning OLED display. Versatile design rotates 360° for laptop, tent, and tablet modes. Comes with HP rechargeable tilt pen included.'},
+  {id:6,brand:'Acer',name:'Nitro 5 Gaming',specs:'RTX 3060 · i5 · 16GB · 512GB',price:899,old:1099,emoji:'⚡',cat:'gaming',rating:4,badge:'Sale',
+   details:{cpu:'Intel Core i5-12500H',ram:'16GB DDR5',storage:'512GB NVMe SSD',display:'15.6" FHD 144Hz',battery:'Up to 8 hrs',weight:'2.3 kg'},
+   desc:'The best value gaming laptop on the market. RTX 3060 GPU handles modern AAA titles at high settings. 144Hz display ensures smooth, tear-free gameplay.'},
+  {id:7,brand:'Lenovo',name:'IdeaPad Slim 5',specs:'AMD Ryzen 5 · 8GB · 256GB · 15"',price:499,old:599,emoji:'🟦',cat:'budget',rating:3,badge:null,
+   details:{cpu:'AMD Ryzen 5 7530U',ram:'8GB DDR4',storage:'256GB SSD',display:'15.6" FHD IPS',battery:'Up to 9 hrs',weight:'1.65 kg'},
+   desc:'Everyday computing made affordable. Great for web browsing, streaming, documents, and light work. Solid build quality and clean design at a budget-friendly price.'},
+  {id:8,brand:'Microsoft',name:'Surface Laptop 5',specs:'Intel i5 · 8GB · 256GB · 13.5"',price:999,old:null,emoji:'🔷',cat:'business',rating:4,badge:null,
+   details:{cpu:'Intel Core i5-1245U',ram:'8GB LPDDR5',storage:'256GB SSD',display:'13.5" PixelSense Touch',battery:'Up to 18 hrs',weight:'1.29 kg'},
+   desc:'Beautifully designed with an exceptional PixelSense touchscreen. Seamlessly integrates with Microsoft 365. Premium Alcantara palm rest for a luxurious typing experience.'},
+  {id:9,brand:'Razer',name:'Blade 15 Advanced',specs:'RTX 4080 · i9 · 32GB · 1TB',price:2799,old:2999,emoji:'🐍',cat:'gaming',rating:5,badge:'Premium',
+   details:{cpu:'Intel Core i9-13950HX',ram:'32GB DDR5',storage:'1TB PCIe 5.0 SSD',display:'15.6" QHD 240Hz OLED',battery:'Up to 8 hrs',weight:'2.01 kg'},
+   desc:'The pinnacle of gaming laptops. RTX 4080 with OLED 240Hz display delivers stunning visuals. Precision CNC aluminium chassis. Razer Chroma RGB per-key lighting.'},
+  {id:10,brand:'Apple',name:'MacBook Air M2',specs:'M2 · 8GB RAM · 256GB SSD · 13"',price:1099,old:1199,emoji:'🍏',cat:'creator',rating:5,badge:null,
+   details:{cpu:'Apple M2 (8-core)',ram:'8GB Unified Memory',storage:'256GB SSD',display:'13.6" Liquid Retina',battery:'Up to 18 hrs',weight:'1.24 kg'},
+   desc:'Redesigned around M2, MacBook Air is strikingly thin and incredibly capable. No fan means complete silence. All-day battery. Perfect for students and professionals alike.'},
+  {id:11,brand:'Acer',name:'Aspire 3',specs:'AMD Ryzen 3 · 4GB · 128GB · 15"',price:349,old:449,emoji:'📘',cat:'budget',rating:3,badge:'Hot Deal',
+   details:{cpu:'AMD Ryzen 3 7320U',ram:'4GB DDR5',storage:'128GB SSD',display:'15.6" FHD IPS',battery:'Up to 8 hrs',weight:'1.76 kg'},
+   desc:'The most affordable laptop in our lineup. Perfect for students, basic office work, and everyday tasks. Surprisingly capable for the price with a crisp FHD display.'},
+  {id:12,brand:'HP',name:'OMEN 16 Gaming',specs:'RTX 4060 · i7 · 16GB · 1TB SSD',price:1249,old:1399,emoji:'🔥',cat:'gaming',rating:4,badge:null,
+   details:{cpu:'Intel Core i7-13700HX',ram:'16GB DDR5',storage:'1TB NVMe SSD',display:'16.1" QHD 165Hz',battery:'Up to 9 hrs',weight:'2.3 kg'},
+   desc:'Serious gaming power in a sleek chassis. RTX 4060 paired with a QHD 165Hz panel for razor-sharp gameplay. OMEN Command Center lets you tune performance your way.'},
+];
+
+let cart=[];
+let currentSearch='';
+let currentCat='all';
+let checkoutStep=1;
+
+// PAGE ROUTING
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='contact'){
+    document.getElementById('contact-form-body').style.display='block';
+    document.getElementById('contact-sent').style.display='none';
+  }
+}
+
+// PRODUCTS
+function stars(n){return'★'.repeat(n)+'☆'.repeat(5-n)}
+function renderProducts(list){
+  const g=document.getElementById('products');
+  if(!list.length){g.innerHTML='<p class="empty-msg">No laptops found. Try a different search or filter.</p>';return}
+  g.innerHTML=list.map(p=>`
+    <div class="product-card" onclick="openDetail(${p.id})">
+      <div class="product-img">
+        ${p.badge?`<div class="badge ${p.badge==='New'?'new':p.badge==='Hot Deal'?'hot':''}">${p.badge}</div>`:''}
+        <span>${p.emoji}</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="stars">${stars(p.rating)} (${p.rating}.0)</div>
+        <div class="product-specs">${p.specs}</div>
+        <div class="product-footer">
+          <div>
+            <span class="price">$${p.price.toLocaleString()}</span>
+            ${p.old?`<span class="price-old">$${p.old.toLocaleString()}</span>`:''}
+          </div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id})" aria-label="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function getFiltered(){
+  return products.filter(p=>{
+    const matchCat=currentCat==='all'||p.cat===currentCat;
+    const q=currentSearch.toLowerCase();
+    const matchSearch=!q||p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q)||p.specs.toLowerCase().includes(q);
+    return matchCat&&matchSearch;
+  });
+}
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  else document.querySelectorAll('.filter-btn').forEach(b=>{if(b.textContent.trim().toLowerCase()===cat||(cat==='all'&&b.textContent.trim()==='All'))b.classList.add('active')});
+  renderProducts(getFiltered());
+}
+function searchProducts(val){currentSearch=val;renderProducts(getFiltered())}
+
+// PRODUCT DETAIL
+function openDetail(id){
+  const p=products.find(x=>x.id===id);
+  const saving=p.old?Math.round(((p.old-p.price)/p.old)*100):0;
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-hero">${p.emoji}</div>
+    <div class="detail-body">
+      <div class="detail-brand">${p.brand}</div>
+      <div class="detail-name">${p.name}</div>
+      <div class="detail-price-row">
+        <span class="detail-price">$${p.price.toLocaleString()}</span>
+        ${p.old?`<span class="detail-old">$${p.old.toLocaleString()}</span><span class="detail-saving">Save ${saving}%</span>`:''}
+      </div>
+      <div class="detail-specs-grid">
+        <div class="spec-item"><div class="spec-label">Processor</div><div class="spec-val">${p.details.cpu}</div></div>
+        <div class="spec-item"><div class="spec-label">Memory</div><div class="spec-val">${p.details.ram}</div></div>
+        <div class="spec-item"><div class="spec-label">Storage</div><div class="spec-val">${p.details.storage}</div></div>
+        <div class="spec-item"><div class="spec-label">Display</div><div class="spec-val">${p.details.display}</div></div>
+        <div class="spec-item"><div class="spec-label">Battery</div><div class="spec-val">${p.details.battery}</div></div>
+        <div class="spec-item"><div class="spec-label">Weight</div><div class="spec-val">${p.details.weight}</div></div>
+      </div>
+      <p class="detail-desc">${p.desc}</p>
+      <div class="detail-actions">
+        <button class="detail-wish-btn" title="Wishlist">♡</button>
+        <button class="detail-add-btn" onclick="addToCart(${p.id});closeOverlay('detail-overlay')">Add to Cart — $${p.price.toLocaleString()}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+// CART
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  const ex=cart.find(x=>x.id===id);
+  if(ex)ex.qty++;else cart.push({...p,qty:1});
+  updateCartCount();showToast(p.name+' added to cart ✓');
+}
+function updateCartCount(){document.getElementById('cart-count').textContent=cart.reduce((s,i)=>s+i.qty,0)}
+function openCart(){renderCart();document.getElementById('cart-overlay').classList.add('open')}
+function closeCart(){document.getElementById('cart-overlay').classList.remove('open')}
+function removeFromCart(id){cart=cart.filter(x=>x.id!==id);updateCartCount();renderCart()}
+function renderCart(){
+  const el=document.getElementById('cart-items');
+  const footer=document.getElementById('cart-footer');
+  if(!cart.length){
+    el.innerHTML='<div style="text-align:center;padding:60px 0;color:var(--muted)">🛒<br><br>Your cart is empty</div>';
+    footer.style.display='none';return;
+  }
+  el.innerHTML=cart.map(i=>`
+    <div class="cart-item">
+      <div class="cart-item-img">${i.emoji}</div>
+      <div>
+        <div class="cart-item-name">${i.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Qty: ${i.qty}</div>
+        <div class="cart-item-price">$${(i.price*i.qty).toLocaleString()}</div>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart(${i.id})">✕</button>
+    </div>
+  `).join('');
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('cart-total-price').textContent='$'+total.toLocaleString();
+  footer.style.display='block';
+}
+
+// CHECKOUT
+function openCheckout(){
+  if(!cart.length){showToast('Your cart is empty');return}
+  checkoutStep=1;renderCheckout();
+  document.getElementById('checkout-overlay').classList.add('open');
+}
+function renderCheckout(){
+  [1,2,3].forEach(i=>{
+    const t=document.getElementById('step-tab-'+i);
+    t.className='step'+(i===checkoutStep?' active':i<checkoutStep?' done':'');
+  });
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const body=document.getElementById('checkout-body');
+  if(checkoutStep===1){
+    body.innerHTML=`
+      <div class="form-row">
+        <div class="form-group"><label>First name</label><input id="fn" placeholder="Jane" /></div>
+        <div class="form-group"><label>Last name</label><input id="ln" placeholder="Smith" /></div>
+      </div>
+      <div class="form-group"><label>Email</label><input id="em" type="email" placeholder="jane@example.com" /></div>
+      <div class="form-group"><label>Address</label><input id="addr" placeholder="123 Main Street" /></div>
+      <div class="form-row">
+        <div class="form-group"><label>City</label><input id="city" placeholder="Miami" /></div>
+        <div class="form-group"><label>ZIP code</label><input id="zip" placeholder="33101" /></div>
+      </div>
+      <div class="form-group"><label>Country</label>
+        <select id="country"><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>France</option><option>Germany</option><option>Other</option></select>
+      </div>
+      <div class="form-nav"><button class="btn-next" onclick="checkoutNext()">Continue to Payment →</button></div>`;
+  } else if(checkoutStep===2){
+    body.innerHTML=`
+      <div class="form-group"><label>Card number</label><input id="cc" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)" /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Expiry</label><input id="exp" placeholder="MM/YY" maxlength="5" /></div>
+        <div class="form-group"><label>CVV</label><input id="cvv" placeholder="123" maxlength="4" /></div>
+      </div>
+      <div class="form-group"><label>Name on card</label><input id="cname" placeholder="Jane Smith" /></div>
+      <div style="background:#f0fdf4;border-radius:10px;padding:12px 14px;font-size:13px;color:#166534;margin-bottom:4px">🔒 Your payment details are encrypted and secure.</div>
+      <div class="form-nav">
+        <button class="btn-back" onclick="checkoutStep=1;renderCheckout()">← Back</button>
+        <button class="btn-next" onclick="checkoutNext()">Review Order →</button>
+      </div>`;
+  } else if(checkoutStep===3){
+    body.innerHTML=`
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        ${cart.map(i=>`<div class="order-line"><span>${i.emoji} ${i.name} ×${i.qty}</span><span>$${(i.price*i.qty).toLocaleString()}</span></div>`).join('')}
+        <div class="order-line"><span>Shipping</span><span style="color:var(--green)">Free</span></div>
+        <div class="order-line total"><span>Total</span><span>$${total.toLocaleString()}</span></div>
+      </div>
+      <div class="form-nav">
+        <button class="btn-back" onclick="checkoutStep=2;renderCheckout()">← Back</button>
+        <button class="btn-next" onclick="placeOrder()">Place Order ✓</button>
+      </div>`;
+  } else {
+    body.innerHTML=`
+      <div class="success-screen">
+        <div class="success-icon">🎉</div>
+        <h2>Order Confirmed!</h2>
+        <p>Thank you for your purchase. A confirmation has been sent to your email. Your laptop will arrive in 2–5 business days.</p>
+        <button class="btn-primary" onclick="closeOverlay('checkout-overlay');cart=[];updateCartCount();renderCart()">Continue Shopping</button>
+      </div>`;
+  }
+}
+function checkoutNext(){checkoutStep++;renderCheckout()}
+function placeOrder(){checkoutStep=4;renderCheckout()}
+function fmtCard(el){let v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.replace(/(.{4})/g,'$1 ').trim()}
+
+// CONTACT
+function submitContact(){
+  const name=document.getElementById('c-name').value.trim();
+  const email=document.getElementById('c-email').value.trim();
+  if(!name||!email){showToast('Please fill in your name and email');return}
+  document.getElementById('contact-form-body').style.display='none';
+  document.getElementById('contact-sent').style.display='block';
+}
+
+// OVERLAYS
+function closeOverlay(id){document.getElementById(id).classList.remove('open')}
+document.getElementById('cart-overlay').addEventListener('click',function(e){if(e.target===this)closeCart()});
+document.getElementById('detail-overlay').addEventListener('click',function(e){if(e.target===this)closeOverlay('detail-overlay')});
+document.getElementById('checkout-overlay').addEventListener('click',function(e){if(e.target===this)closeOverlay('checkout-overlay')});
+
+// TOAST
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+renderProducts(products);
+</script>
+</body>
+</html>
